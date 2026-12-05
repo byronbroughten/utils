@@ -10,6 +10,8 @@ function testWorkersOf(env: NodeJS.ProcessEnv): number {
 export default defineConfig({
   test: {
     environment: "node",
+    // The suite passed two shuffled-order runs without per-file isolation; delete this line to switch isolation back on.
+    isolate: false,
     restoreMocks: true,
     unstubGlobals: true,
     maxWorkers: testWorkersOf(process.env),

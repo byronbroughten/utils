@@ -23,4 +23,13 @@ describe("the utils vitest config", () => {
 
     expect(config.test?.maxWorkers).toBe(2);
   });
+
+  it("restores mocks and clears stubbed globals after each test, as its files share modules", async () => {
+    const config = await configLoadedWith("");
+
+    expect(config.test).toMatchObject({
+      restoreMocks: true,
+      unstubGlobals: true,
+    });
+  });
 });
