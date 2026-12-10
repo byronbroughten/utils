@@ -1,10 +1,10 @@
 export function lazy<T>(make: () => T): () => T {
-  let ready = false;
+  let isMade = false;
   let value: T;
   return () => {
-    if (!ready) {
+    if (!isMade) {
       value = make();
-      ready = true;
+      isMade = true;
     }
     return value;
   };

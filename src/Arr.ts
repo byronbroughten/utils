@@ -192,11 +192,11 @@ export const Arr = {
   findAndRemoveFirst<T>(
     arr: T[],
     fn: (value: T) => boolean,
-    mustFind: boolean = false,
+    shouldThrowIfMissing: boolean = false,
   ): T[] {
     const nextArr = [...arr];
     const index = nextArr.findIndex(fn);
-    if (mustFind && index === -1) {
+    if (shouldThrowIfMissing && index === -1) {
       throw new Error("Value not found to remove.");
     }
     if (index !== -1) nextArr.splice(index, 1);
