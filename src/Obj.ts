@@ -173,13 +173,13 @@ export const Obj = {
     prefix: S,
   ): PickStartsWith<T, S> {
     const result = {} as PickStartsWith<T, S>;
-    Obj.stringKeys(obj).forEach((key) => {
+    for (const key of Obj.stringKeys(obj)) {
       if (key.startsWith(prefix)) {
         result[key as unknown as keyof PickStartsWith<T, S>] = obj[
           key
         ] as unknown as PickStartsWith<T, S>[keyof PickStartsWith<T, S>];
       }
-    });
+    }
     return result;
   },
   strictOmit<O extends object, KS extends keyof O>(
@@ -212,9 +212,9 @@ export const Obj = {
     obj: O,
   ): { [K in O[keyof O]]: keyof O } {
     const objNext = {} as { [K in O[keyof O]]: keyof O };
-    Obj.keys(obj).forEach((key) => {
+    for (const key of Obj.keys(obj)) {
       objNext[obj[key]] = key;
-    });
+    }
     return objNext;
   },
   removeFirstNFromKeys<T extends object, N extends number>(
@@ -222,7 +222,7 @@ export const Obj = {
     n: N,
   ): RemoveFirstNFromKeys<T, N> {
     const result = {} as RemoveFirstNFromKeys<T, N>;
-    Obj.stringKeys(obj).forEach((key) => {
+    for (const key of Obj.stringKeys(obj)) {
       const newKey = Str.removeFirstN(
         key,
         n,
@@ -231,7 +231,7 @@ export const Obj = {
         T,
         N
       >[typeof newKey];
-    });
+    }
     return result;
   },
   toKeyedMap<
@@ -240,7 +240,7 @@ export const Obj = {
     N extends PropertyKey = "name",
   >(obj: T, idField: F, nameField: N = "name" as N): KeyedMap<T, F, N> {
     const map = new Map() as KeyedMap<T, F, N>;
-    Obj.keys(obj).forEach((outerKey) => {
+    for (const outerKey of Obj.keys(obj)) {
       const entry = obj[outerKey] as Record<PropertyKey, unknown>;
       map.set(
         entry[idField as PropertyKey] as T[keyof T][F],
@@ -249,7 +249,7 @@ export const Obj = {
           [nameField]: outerKey,
         } as unknown as { [K in keyof T]: T[K] & { [P in N]: K } }[keyof T],
       );
-    });
+    }
     return map;
   },
   pushByKey<

@@ -51,14 +51,14 @@ describe("Str.sentenceToCamelCase", () => {
   });
 
   it("gives one key for sentence, title, snake and camel spellings", () => {
-    [
+    for (const spelling of [
       "add occ charge",
       "Add Occ Charge",
       "add_occ_charge",
       "addOccCharge",
-    ].forEach((spelling) => {
+    ]) {
       expect(Str.sentenceToCamelCase(spelling)).toBe("addOccCharge");
-    });
+    }
   });
 
   it("ends an acronym before the capital that starts the next word", () => {
@@ -71,9 +71,14 @@ describe("Str.sentenceToCamelCase", () => {
   });
 
   it("gives back a camelCase key unchanged", () => {
-    ["addOccCharge", "unit2Rent", "columnId", "capexBudget"].forEach((key) => {
+    for (const key of [
+      "addOccCharge",
+      "unit2Rent",
+      "columnId",
+      "capexBudget",
+    ]) {
       expect(Str.sentenceToCamelCase(key)).toBe(key);
-    });
+    }
   });
 
   it("keeps a plural acronym as one word", () => {

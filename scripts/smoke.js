@@ -50,9 +50,9 @@ try {
   const [{ filename }] = JSON.parse(
     run("npm", ["pack", "--json", "--pack-destination", scratchDir], utilsDir),
   );
-  Object.entries(consumerFiles).forEach(([name, content]) =>
-    writeFileSync(join(scratchDir, name), content),
-  );
+  for (const [name, content] of Object.entries(consumerFiles)) {
+    writeFileSync(join(scratchDir, name), content);
+  }
   run(
     "npm",
     [
