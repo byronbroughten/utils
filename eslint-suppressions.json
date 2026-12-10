@@ -1,7 +1,0 @@
-{
-  "src/lazy.test.ts": {
-    "style/no-call-assertion": {
-      "count": 2
-    }
-  }
-}
