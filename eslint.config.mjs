@@ -16,4 +16,9 @@ export default defineConfig(
       "style/generic-constraint": "off",
     },
   },
+  // Its tests run without per-file isolation.
+  {
+    files: ["**/*.test.ts"],
+    rules: { "style/test-module-isolation": "error" },
+  },
 );
