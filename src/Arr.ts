@@ -217,7 +217,7 @@ export const Arr = {
   has<T>(arr: T[], fn: (value: T) => boolean): boolean {
     const value = arr.find(fn);
     if (value === undefined) return false;
-    else return true;
+    return true;
   },
   findAll<T>(arr: readonly T[], fn: (value: T) => boolean): T[] {
     const workingArr = [...arr];

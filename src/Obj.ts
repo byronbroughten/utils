@@ -118,11 +118,11 @@ export const Obj = {
   },
   isObjToAny(value: unknown): value is object {
     if (value && typeof value === "object") return true;
-    else return false;
+    return false;
   },
   isObjToRecord(value: unknown): value is Record<string, unknown> {
     if (value && typeof value === "object") return true;
-    else return false;
+    return false;
   },
   stringifyEqual(a: unknown, b: unknown): boolean {
     return JSON.stringify(a) === JSON.stringify(b);
