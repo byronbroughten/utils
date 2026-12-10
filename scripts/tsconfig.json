@@ -1,0 +1,13 @@
+{
+  // The Node scripts, plain JS that Node runs bare; type-aware lint reads its types through this program.
+  "extends": "@byronbroughten/code-style/tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "nodenext",
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true
+  },
+  "include": ["*.js"]
+}
