@@ -8,11 +8,12 @@ export default defineConfig(
   ...eslintPreset,
   // These are the structural utilities the style doc keeps `for…in` for.
   { rules: { "style/no-for-in": "off" } },
-  // Domain-free utilities keep bare T, K and V.
+  // Domain-free utilities keep bare T, K and V, with no constraint.
   {
     files: ["src/**/*.ts"],
     rules: {
       "@typescript-eslint/naming-convention": ["error", variableNaming],
+      "style/generic-constraint": "off",
     },
   },
 );
