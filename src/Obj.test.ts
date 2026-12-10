@@ -35,6 +35,10 @@ describe("Obj.keyByValue", () => {
     expect(Obj.keyByValue({ a: 1, b: 2, c: 2 }, 2)).toBe("b");
   });
 
+  it("finds a value held under the empty-string key", () => {
+    expect(Obj.keyByValue({ "": 1, a: 2 }, 1)).toBe("");
+  });
+
   it("throws when no key holds the value", () => {
     const obj: Record<string, number> = { a: 1 };
     expect(() => Obj.keyByValue(obj, 5)).toThrowError(

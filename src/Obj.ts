@@ -104,7 +104,7 @@ export const Obj = {
     value: V,
   ): keyof O {
     const key = Obj.keys(obj).find((key) => obj[key] === value);
-    if (!key) {
+    if (key === undefined) {
       throw new Error("Value not found in object");
     }
     return key;
@@ -117,11 +117,11 @@ export const Obj = {
     return keys as PropKeyOfValue<O, V>[];
   },
   isObjToAny(value: unknown): value is object {
-    if (value && typeof value === "object") return true;
+    if (typeof value === "object" && value != undefined) return true;
     return false;
   },
   isObjToRecord(value: unknown): value is Record<string, unknown> {
-    if (value && typeof value === "object") return true;
+    if (typeof value === "object" && value != undefined) return true;
     return false;
   },
   stringifyEqual(a: unknown, b: unknown): boolean {
