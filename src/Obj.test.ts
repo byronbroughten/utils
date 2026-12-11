@@ -100,14 +100,18 @@ describe("Obj.pick", () => {
 describe("Obj.validatePick", () => {
   it("copies the listed keys after validating each value", () => {
     expect(
-      Obj.validatePick({ a: "x", b: "y", c: 3 }, "string", "a", "b"),
+      Obj.validatePick({
+        obj: { a: "x", b: "y", c: 3 },
+        valueName: "string",
+        keys: ["a", "b"],
+      }),
     ).toEqual({ a: "x", b: "y" });
   });
 
   it("throws on a value of the wrong kind", () => {
-    expect(() => Obj.validatePick({ a: 1 }, "string", "a")).toThrowError(
-      /is not a string/,
-    );
+    expect(() =>
+      Obj.validatePick({ obj: { a: 1 }, valueName: "string", keys: ["a"] }),
+    ).toThrowError(/is not a string/);
   });
 });
 

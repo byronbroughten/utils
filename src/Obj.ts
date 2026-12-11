@@ -158,7 +158,15 @@ export const Obj = {
     O extends object,
     VN extends PrimitiveValueName,
     KS extends keyof O,
-  >(obj: O, valueName: VN, ...keys: KS[]): Record<KS, PureValue<VN>> {
+  >({
+    obj,
+    valueName,
+    keys,
+  }: {
+    obj: O;
+    valueName: VN;
+    keys: KS[];
+  }): Record<KS, PureValue<VN>> {
     return keys.reduce(
       (objNext, key) => {
         const value = Val.validate[valueName](obj[key]) as PureValue<VN>;

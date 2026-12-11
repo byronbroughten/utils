@@ -46,29 +46,37 @@ takesSerial(45000);
 const scratchDir = mkdtempSync(join(tmpdir(), "utils-smoke-"));
 try {
   // Built by name, as an `ignore-scripts` npmrc skips the prepack build and would pack a stale dist.
-  run("npm", ["run", "build"], utilsDir);
+  run({ command: "npm", args: ["run", "build"], cwd: utilsDir });
   const [{ filename }] = JSON.parse(
-    run("npm", ["pack", "--json", "--pack-destination", scratchDir], utilsDir),
+    run({
+      command: "npm",
+      args: ["pack", "--json", "--pack-destination", scratchDir],
+      cwd: utilsDir,
+    }),
   );
   for (const [name, content] of Object.entries(consumerFiles)) {
     writeFileSync(join(scratchDir, name), content);
   }
-  run(
-    "npm",
-    [
+  run({
+    command: "npm",
+    args: [
       "install",
       "--no-audit",
       "--no-fund",
       "--no-package-lock",
       join(scratchDir, filename),
     ],
-    scratchDir,
-  );
-  run(process.execPath, ["runtime.js"], scratchDir);
+    cwd: scratchDir,
+  });
+  run({ command: process.execPath, args: ["runtime.js"], cwd: scratchDir });
   process.stdout.write(
     "runtime: Node imports @byronbroughten/utils/serial-date and SerialDate.fromYmd works\n",
   );
-  run(process.execPath, [tscPath, "-p", "."], scratchDir);
+  run({
+    command: process.execPath,
+    args: [tscPath, "-p", "."],
+    cwd: scratchDir,
+  });
   process.stdout.write(
     "types: tsc resolves the packed types and rejects a raw number as a SerialDate\n",
   );
@@ -77,11 +85,9 @@ try {
 }
 
 /**
- * @param {string} command
- * @param {string[]} args
- * @param {string} cwd
+ * @param {{ command: string, args: string[], cwd: string }} call
  */
-function run(command, args, cwd) {
+function run({ command, args, cwd }) {
   return execFileSync(command, args, {
     cwd,
     encoding: "utf8",
