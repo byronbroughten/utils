@@ -2,18 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { SerialDate } from "./SerialDate.ts";
 
-function ymd({
-  year,
-  month,
-  day,
-}: {
-  year: number;
-  month: number;
-  day: number;
-}): SerialDate {
-  return SerialDate.fromYmd({ year, month, day });
-}
-
 describe("SerialDate.validate", () => {
   it("returns the serial it was given for a whole number of days", () => {
     expect(SerialDate.validate(45292)).toBe(45292);
@@ -44,17 +32,21 @@ describe("SerialDate.isSerial", () => {
 
 describe("SerialDate.fromYmd / SerialDate.toYmd", () => {
   it("counts days from the Sheets epoch", () => {
-    expect(ymd({ year: 1899, month: 12, day: 30 })).toBe(0);
-    expect(ymd({ year: 1970, month: 1, day: 1 })).toBe(25569);
+    expect(SerialDate.fromYmd({ year: 1899, month: 12, day: 30 })).toBe(0);
+    expect(SerialDate.fromYmd({ year: 1970, month: 1, day: 1 })).toBe(25569);
   });
 
   it("round-trips a civil date, with the month as 1-12", () => {
-    expect(SerialDate.toYmd(ymd({ year: 2024, month: 1, day: 31 }))).toEqual({
+    expect(
+      SerialDate.toYmd(SerialDate.fromYmd({ year: 2024, month: 1, day: 31 })),
+    ).toEqual({
       year: 2024,
       month: 1,
       day: 31,
     });
-    expect(SerialDate.toYmd(ymd({ year: 2024, month: 12, day: 1 }))).toEqual({
+    expect(
+      SerialDate.toYmd(SerialDate.fromYmd({ year: 2024, month: 12, day: 1 })),
+    ).toEqual({
       year: 2024,
       month: 12,
       day: 1,
@@ -62,43 +54,48 @@ describe("SerialDate.fromYmd / SerialDate.toYmd", () => {
   });
 
   it("throws on a day that does not exist rather than overflowing", () => {
-    expect(() => ymd({ year: 2023, month: 2, day: 29 })).toThrowError(
-      /2023-2-29/,
-    );
-    expect(() => ymd({ year: 2024, month: 4, day: 31 })).toThrowError(
-      /not a real date/,
-    );
-    expect(() => ymd({ year: 2024, month: 0, day: 1 })).toThrowError(
-      /not a real date/,
-    );
-    expect(() => ymd({ year: 2024, month: 13, day: 1 })).toThrowError(
-      /not a real date/,
-    );
-    expect(() => ymd({ year: 2024, month: 1, day: 0 })).toThrowError(
-      /not a real date/,
-    );
+    expect(() =>
+      SerialDate.fromYmd({ year: 2023, month: 2, day: 29 }),
+    ).toThrowError(/2023-2-29/);
+    expect(() =>
+      SerialDate.fromYmd({ year: 2024, month: 4, day: 31 }),
+    ).toThrowError(/not a real date/);
+    expect(() =>
+      SerialDate.fromYmd({ year: 2024, month: 0, day: 1 }),
+    ).toThrowError(/not a real date/);
+    expect(() =>
+      SerialDate.fromYmd({ year: 2024, month: 13, day: 1 }),
+    ).toThrowError(/not a real date/);
+    expect(() =>
+      SerialDate.fromYmd({ year: 2024, month: 1, day: 0 }),
+    ).toThrowError(/not a real date/);
   });
 
   it("throws on a non-integer part", () => {
-    expect(() => ymd({ year: 2024, month: 1, day: 1.5 })).toThrowError(
-      /not a real date/,
-    );
+    expect(() =>
+      SerialDate.fromYmd({ year: 2024, month: 1, day: 1.5 }),
+    ).toThrowError(/not a real date/);
   });
 
   it("accepts 29 February in a leap year", () => {
-    expect(SerialDate.toYmd(ymd({ year: 2024, month: 2, day: 29 })).day).toBe(
-      29,
-    );
+    expect(
+      SerialDate.toYmd(SerialDate.fromYmd({ year: 2024, month: 2, day: 29 }))
+        .day,
+    ).toBe(29);
   });
 });
 
 describe("SerialDate.toDayMonthYear", () => {
   it("writes the civil day as day, abbreviated English month, year", () => {
     expect(
-      SerialDate.toDayMonthYear(ymd({ year: 2026, month: 9, day: 12 })),
+      SerialDate.toDayMonthYear(
+        SerialDate.fromYmd({ year: 2026, month: 9, day: 12 }),
+      ),
     ).toBe("12 Sep 2026");
     expect(
-      SerialDate.toDayMonthYear(ymd({ year: 2023, month: 3, day: 5 })),
+      SerialDate.toDayMonthYear(
+        SerialDate.fromYmd({ year: 2023, month: 3, day: 5 }),
+      ),
     ).toBe("5 Mar 2023");
   });
 });
@@ -118,13 +115,13 @@ describe("SerialDate.fromInstant", () => {
     const instant = "2024-03-15T02:30:00Z";
 
     expect(inZone({ isoInstant: instant, timeZone: "UTC" })).toBe(
-      ymd({ year: 2024, month: 3, day: 15 }),
+      SerialDate.fromYmd({ year: 2024, month: 3, day: 15 }),
     );
     expect(inZone({ isoInstant: instant, timeZone: "America/Chicago" })).toBe(
-      ymd({ year: 2024, month: 3, day: 14 }),
+      SerialDate.fromYmd({ year: 2024, month: 3, day: 14 }),
     );
     expect(inZone({ isoInstant: instant, timeZone: "Asia/Tokyo" })).toBe(
-      ymd({ year: 2024, month: 3, day: 15 }),
+      SerialDate.fromYmd({ year: 2024, month: 3, day: 15 }),
     );
   });
 
@@ -132,29 +129,29 @@ describe("SerialDate.fromInstant", () => {
     const instant = "2024-06-15T10:15:00Z";
 
     expect(inZone({ isoInstant: instant, timeZone: "Pacific/Pago_Pago" })).toBe(
-      ymd({ year: 2024, month: 6, day: 14 }),
+      SerialDate.fromYmd({ year: 2024, month: 6, day: 14 }),
     );
     expect(
       inZone({ isoInstant: instant, timeZone: "Pacific/Kiritimati" }),
-    ).toBe(ymd({ year: 2024, month: 6, day: 16 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 6, day: 16 }));
     expect(
       inZone({ isoInstant: "2024-06-15T18:29:59Z", timeZone: "Asia/Kolkata" }),
-    ).toBe(ymd({ year: 2024, month: 6, day: 15 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 6, day: 15 }));
     expect(
       inZone({ isoInstant: "2024-06-15T18:30:00Z", timeZone: "Asia/Kolkata" }),
-    ).toBe(ymd({ year: 2024, month: 6, day: 16 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 6, day: 16 }));
   });
 
   it("rolls the month and year with the zone's midnight", () => {
     expect(
       inZone({ isoInstant: "2024-12-31T15:00:00Z", timeZone: "Asia/Tokyo" }),
-    ).toBe(ymd({ year: 2025, month: 1, day: 1 }));
+    ).toBe(SerialDate.fromYmd({ year: 2025, month: 1, day: 1 }));
     expect(
       inZone({
         isoInstant: "2025-01-01T05:59:59Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 12, day: 31 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 12, day: 31 }));
   });
 
   it("moves midnight with the spring-forward offset", () => {
@@ -163,31 +160,31 @@ describe("SerialDate.fromInstant", () => {
         isoInstant: "2024-03-10T05:59:59Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 3, day: 9 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 3, day: 9 }));
     expect(
       inZone({
         isoInstant: "2024-03-10T06:00:00Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 3, day: 10 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 3, day: 10 }));
     expect(
       inZone({
         isoInstant: "2024-03-10T08:00:00Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 3, day: 10 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 3, day: 10 }));
     expect(
       inZone({
         isoInstant: "2024-03-11T04:59:59Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 3, day: 10 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 3, day: 10 }));
     expect(
       inZone({
         isoInstant: "2024-03-11T05:00:00Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 3, day: 11 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 3, day: 11 }));
   });
 
   it("keeps both passes of the repeated fall-back hour on one day", () => {
@@ -196,107 +193,127 @@ describe("SerialDate.fromInstant", () => {
         isoInstant: "2024-11-03T06:30:00Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 11, day: 3 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 11, day: 3 }));
     expect(
       inZone({
         isoInstant: "2024-11-03T07:30:00Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 11, day: 3 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 11, day: 3 }));
     expect(
       inZone({
         isoInstant: "2024-11-04T05:59:59Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 11, day: 3 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 11, day: 3 }));
     expect(
       inZone({
         isoInstant: "2024-11-04T06:00:00Z",
         timeZone: "America/Chicago",
       }),
-    ).toBe(ymd({ year: 2024, month: 11, day: 4 }));
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 11, day: 4 }));
   });
 
   it("skips a civil day the zone itself skipped", () => {
     expect(
       inZone({ isoInstant: "2011-12-30T09:59:59Z", timeZone: "Pacific/Apia" }),
-    ).toBe(ymd({ year: 2011, month: 12, day: 29 }));
+    ).toBe(SerialDate.fromYmd({ year: 2011, month: 12, day: 29 }));
     expect(
       inZone({ isoInstant: "2011-12-30T10:00:00Z", timeZone: "Pacific/Apia" }),
-    ).toBe(ymd({ year: 2011, month: 12, day: 31 }));
+    ).toBe(SerialDate.fromYmd({ year: 2011, month: 12, day: 31 }));
   });
 });
 
 describe("SerialDate.addDays / SerialDate.dayBefore", () => {
   it("adds whole days as integer arithmetic", () => {
-    const start = ymd({ year: 2024, month: 2, day: 28 });
+    const start = SerialDate.fromYmd({ year: 2024, month: 2, day: 28 });
 
     expect(SerialDate.addDays(start, 1)).toBe(start + 1);
     expect(SerialDate.addDays(start, 2)).toBe(
-      ymd({ year: 2024, month: 3, day: 1 }),
+      SerialDate.fromYmd({ year: 2024, month: 3, day: 1 }),
     );
     expect(SerialDate.addDays(start, -28)).toBe(
-      ymd({ year: 2024, month: 1, day: 31 }),
+      SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
     );
   });
 
   it("names the day before a start date", () => {
-    expect(SerialDate.dayBefore(ymd({ year: 2024, month: 3, day: 1 }))).toBe(
-      ymd({ year: 2024, month: 2, day: 29 }),
-    );
+    expect(
+      SerialDate.dayBefore(
+        SerialDate.fromYmd({ year: 2024, month: 3, day: 1 }),
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 2, day: 29 }));
   });
 });
 
 describe("SerialDate.addMonths", () => {
   it("keeps the day of month when the target month has it", () => {
     expect(
-      SerialDate.addMonths(ymd({ year: 2024, month: 1, day: 15 }), 1),
-    ).toBe(ymd({ year: 2024, month: 2, day: 15 }));
+      SerialDate.addMonths(
+        SerialDate.fromYmd({ year: 2024, month: 1, day: 15 }),
+        1,
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 2, day: 15 }));
     expect(
-      SerialDate.addMonths(ymd({ year: 2024, month: 1, day: 15 }), 12),
-    ).toBe(ymd({ year: 2025, month: 1, day: 15 }));
+      SerialDate.addMonths(
+        SerialDate.fromYmd({ year: 2024, month: 1, day: 15 }),
+        12,
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2025, month: 1, day: 15 }));
     expect(
-      SerialDate.addMonths(ymd({ year: 2024, month: 3, day: 15 }), -3),
-    ).toBe(ymd({ year: 2023, month: 12, day: 15 }));
+      SerialDate.addMonths(
+        SerialDate.fromYmd({ year: 2024, month: 3, day: 15 }),
+        -3,
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2023, month: 12, day: 15 }));
   });
 
   it("clips to the last day of the target month instead of overflowing", () => {
     expect(
-      SerialDate.addMonths(ymd({ year: 2024, month: 1, day: 31 }), 1),
-    ).toBe(ymd({ year: 2024, month: 2, day: 29 }));
+      SerialDate.addMonths(
+        SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
+        1,
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 2, day: 29 }));
     expect(
-      SerialDate.addMonths(ymd({ year: 2023, month: 1, day: 31 }), 1),
-    ).toBe(ymd({ year: 2023, month: 2, day: 28 }));
+      SerialDate.addMonths(
+        SerialDate.fromYmd({ year: 2023, month: 1, day: 31 }),
+        1,
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2023, month: 2, day: 28 }));
     expect(
-      SerialDate.addMonths(ymd({ year: 2024, month: 5, day: 31 }), 1),
-    ).toBe(ymd({ year: 2024, month: 6, day: 30 }));
+      SerialDate.addMonths(
+        SerialDate.fromYmd({ year: 2024, month: 5, day: 31 }),
+        1,
+      ),
+    ).toBe(SerialDate.fromYmd({ year: 2024, month: 6, day: 30 }));
   });
 });
 
 describe("SerialDate.isSameOrAfter / isSameOrBefore", () => {
   it("counts the same day as both same-or-after and same-or-before", () => {
-    const date = ymd({ year: 2024, month: 6, day: 1 });
+    const date = SerialDate.fromYmd({ year: 2024, month: 6, day: 1 });
 
     expect(SerialDate.isSameOrAfter({ date, referenceDate: date })).toBe(true);
     expect(SerialDate.isSameOrBefore({ date, referenceDate: date })).toBe(true);
     expect(
       SerialDate.isSameOrAfter({
         date,
-        referenceDate: ymd({ year: 2024, month: 5, day: 31 }),
+        referenceDate: SerialDate.fromYmd({ year: 2024, month: 5, day: 31 }),
       }),
     ).toBe(true);
     expect(
       SerialDate.isSameOrBefore({
         date,
-        referenceDate: ymd({ year: 2024, month: 5, day: 31 }),
+        referenceDate: SerialDate.fromYmd({ year: 2024, month: 5, day: 31 }),
       }),
     ).toBe(false);
   });
 });
 
 describe("SerialDate.isOnOrBetween", () => {
-  const startDate = ymd({ year: 2024, month: 6, day: 1 });
-  const endDate = ymd({ year: 2024, month: 6, day: 30 });
+  const startDate = SerialDate.fromYmd({ year: 2024, month: 6, day: 1 });
+  const endDate = SerialDate.fromYmd({ year: 2024, month: 6, day: 30 });
 
   it("includes both ends of the window", () => {
     expect(
@@ -307,7 +324,7 @@ describe("SerialDate.isOnOrBetween", () => {
     ).toBe(true);
     expect(
       SerialDate.isOnOrBetween({
-        date: ymd({ year: 2024, month: 6, day: 15 }),
+        date: SerialDate.fromYmd({ year: 2024, month: 6, day: 15 }),
         startDate,
         endDate,
       }),
@@ -317,14 +334,14 @@ describe("SerialDate.isOnOrBetween", () => {
   it("excludes a date outside the window on either side", () => {
     expect(
       SerialDate.isOnOrBetween({
-        date: ymd({ year: 2024, month: 5, day: 31 }),
+        date: SerialDate.fromYmd({ year: 2024, month: 5, day: 31 }),
         startDate,
         endDate,
       }),
     ).toBe(false);
     expect(
       SerialDate.isOnOrBetween({
-        date: ymd({ year: 2024, month: 7, day: 1 }),
+        date: SerialDate.fromYmd({ year: 2024, month: 7, day: 1 }),
         startDate,
         endDate,
       }),
@@ -345,7 +362,9 @@ describe("SerialDate.isOnOrBetween", () => {
 describe("SerialDate.monthYear / isInMonthAndYear / monthYearsOnAndBetween", () => {
   it("reads January as month 1", () => {
     expect(
-      SerialDate.monthYear(ymd({ year: 2024, month: 1, day: 15 })),
+      SerialDate.monthYear(
+        SerialDate.fromYmd({ year: 2024, month: 1, day: 15 }),
+      ),
     ).toEqual({
       month: 1,
       year: 2024,
@@ -353,7 +372,7 @@ describe("SerialDate.monthYear / isInMonthAndYear / monthYearsOnAndBetween", () 
   });
 
   it("counts a date as in its own month and year", () => {
-    const date = ymd({ year: 2024, month: 1, day: 15 });
+    const date = SerialDate.fromYmd({ year: 2024, month: 1, day: 15 });
 
     expect(SerialDate.isInMonthAndYear(date, { month: 1, year: 2024 })).toBe(
       true,
@@ -383,17 +402,17 @@ describe("SerialDate.monthYear / isInMonthAndYear / monthYearsOnAndBetween", () 
 
 describe("SerialDate month bounds", () => {
   it("takes a serial for firstDayOfMonth and lastDayOfMonth", () => {
-    const date = ymd({ year: 2024, month: 2, day: 15 });
+    const date = SerialDate.fromYmd({ year: 2024, month: 2, day: 15 });
 
     expect(SerialDate.firstDayOfMonth(date)).toBe(
-      ymd({ year: 2024, month: 2, day: 1 }),
+      SerialDate.fromYmd({ year: 2024, month: 2, day: 1 }),
     );
     expect(SerialDate.lastDayOfMonth(date)).toBe(
-      ymd({ year: 2024, month: 2, day: 29 }),
+      SerialDate.fromYmd({ year: 2024, month: 2, day: 29 }),
     );
     expect(SerialDate.firstAndLastDayOfMonth(date)).toEqual({
-      firstOfMonth: ymd({ year: 2024, month: 2, day: 1 }),
-      lastOfMonth: ymd({ year: 2024, month: 2, day: 29 }),
+      firstOfMonth: SerialDate.fromYmd({ year: 2024, month: 2, day: 1 }),
+      lastOfMonth: SerialDate.fromYmd({ year: 2024, month: 2, day: 29 }),
     });
   });
 
@@ -401,31 +420,31 @@ describe("SerialDate month bounds", () => {
     const monthYear = { month: 2, year: 2023 };
 
     expect(SerialDate.firstDayOfMonthYear(monthYear)).toBe(
-      ymd({ year: 2023, month: 2, day: 1 }),
+      SerialDate.fromYmd({ year: 2023, month: 2, day: 1 }),
     );
     expect(SerialDate.lastDayOfMonthYear(monthYear)).toBe(
-      ymd({ year: 2023, month: 2, day: 28 }),
+      SerialDate.fromYmd({ year: 2023, month: 2, day: 28 }),
     );
     expect(SerialDate.firstAndLastDayOfMonthYear(monthYear)).toEqual({
-      firstOfMonth: ymd({ year: 2023, month: 2, day: 1 }),
-      lastOfMonth: ymd({ year: 2023, month: 2, day: 28 }),
+      firstOfMonth: SerialDate.fromYmd({ year: 2023, month: 2, day: 1 }),
+      lastOfMonth: SerialDate.fromYmd({ year: 2023, month: 2, day: 28 }),
     });
   });
 
   it("gives the first day of the following month, unlike the other two", () => {
-    const date = ymd({ year: 2024, month: 12, day: 31 });
+    const date = SerialDate.fromYmd({ year: 2024, month: 12, day: 31 });
 
     expect(SerialDate.firstDayOfNextMonth(date)).toBe(
-      ymd({ year: 2025, month: 1, day: 1 }),
+      SerialDate.fromYmd({ year: 2025, month: 1, day: 1 }),
     );
     expect(SerialDate.firstDayOfMonth(date)).toBe(
-      ymd({ year: 2024, month: 12, day: 1 }),
+      SerialDate.fromYmd({ year: 2024, month: 12, day: 1 }),
     );
     expect(SerialDate.firstDayOfMonthYear({ month: 12, year: 2024 })).toBe(
-      ymd({ year: 2024, month: 12, day: 1 }),
+      SerialDate.fromYmd({ year: 2024, month: 12, day: 1 }),
     );
     expect(SerialDate.addMonths(date, 1)).toBe(
-      ymd({ year: 2025, month: 1, day: 31 }),
+      SerialDate.fromYmd({ year: 2025, month: 1, day: 31 }),
     );
   });
 });
@@ -434,8 +453,8 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("gives exactly 1 for a range covering a whole month", () => {
     expect(
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 1, day: 1 }),
-        endDate: ymd({ year: 2024, month: 1, day: 31 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
       }),
     ).toBe(1);
   });
@@ -443,8 +462,8 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("counts inclusive days over the month length when the range starts mid-month", () => {
     expect(
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 1, day: 16 }),
-        endDate: ymd({ year: 2024, month: 1, day: 31 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 16 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
       }),
     ).toBe(16 / 31);
   });
@@ -452,8 +471,8 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("counts inclusive days over the month length when the range ends mid-month", () => {
     expect(
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 2, day: 1 }),
-        endDate: ymd({ year: 2024, month: 2, day: 15 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 15 }),
       }),
     ).toBe(15 / 29);
   });
@@ -461,14 +480,14 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("divides by 29 in a leap February and 28 in a common one", () => {
     expect(
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 2, day: 1 }),
-        endDate: ymd({ year: 2024, month: 2, day: 10 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 10 }),
       }),
     ).toBe(10 / 29);
     expect(
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2023, month: 2, day: 1 }),
-        endDate: ymd({ year: 2023, month: 2, day: 10 }),
+        startDate: SerialDate.fromYmd({ year: 2023, month: 2, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2023, month: 2, day: 10 }),
       }),
     ).toBe(10 / 28);
   });
@@ -476,8 +495,8 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("counts a single day as one day of the month", () => {
     expect(
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 4, day: 7 }),
-        endDate: ymd({ year: 2024, month: 4, day: 7 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 4, day: 7 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 4, day: 7 }),
       }),
     ).toBe(1 / 30);
   });
@@ -485,8 +504,8 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("throws naming both months when the range spans two of them", () => {
     expect(() =>
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 1, day: 16 }),
-        endDate: ymd({ year: 2024, month: 3, day: 15 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 16 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 3, day: 15 }),
       }),
     ).toThrowError(/2024-1.*2024-3/);
   });
@@ -494,8 +513,8 @@ describe("SerialDate.proratedMonthlyProportion", () => {
   it("throws when the end is before the start", () => {
     expect(() =>
       SerialDate.proratedMonthlyProportion({
-        startDate: ymd({ year: 2024, month: 1, day: 16 }),
-        endDate: ymd({ year: 2024, month: 1, day: 15 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 16 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 15 }),
       }),
     ).toThrowError(/after end date/);
   });
@@ -505,8 +524,8 @@ describe("SerialDate.proratedMonthlyAmount", () => {
   it("takes the amount first and returns the unrounded product", () => {
     expect(
       SerialDate.proratedMonthlyAmount(3100, {
-        startDate: ymd({ year: 2024, month: 1, day: 16 }),
-        endDate: ymd({ year: 2024, month: 1, day: 31 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 16 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
       }),
     ).toBe(3100 * (16 / 31));
   });
@@ -514,8 +533,8 @@ describe("SerialDate.proratedMonthlyAmount", () => {
   it("returns the whole amount for a whole month", () => {
     expect(
       SerialDate.proratedMonthlyAmount(1000, {
-        startDate: ymd({ year: 2024, month: 1, day: 1 }),
-        endDate: ymd({ year: 2024, month: 1, day: 31 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
       }),
     ).toBe(1000);
   });
@@ -525,15 +544,15 @@ describe("SerialDate.monthRanges", () => {
   it("gives one entry for a term inside one month", () => {
     expect(
       SerialDate.monthRanges({
-        startDate: ymd({ year: 2024, month: 1, day: 5 }),
-        endDate: ymd({ year: 2024, month: 1, day: 20 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 5 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 20 }),
       }),
     ).toEqual([
       {
         month: 1,
         year: 2024,
-        startDate: ymd({ year: 2024, month: 1, day: 5 }),
-        endDate: ymd({ year: 2024, month: 1, day: 20 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 5 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 20 }),
       },
     ]);
   });
@@ -541,15 +560,15 @@ describe("SerialDate.monthRanges", () => {
   it("gives one entry of one day for a one-day term", () => {
     expect(
       SerialDate.monthRanges({
-        startDate: ymd({ year: 2024, month: 1, day: 5 }),
-        endDate: ymd({ year: 2024, month: 1, day: 5 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 5 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 5 }),
       }),
     ).toEqual([
       {
         month: 1,
         year: 2024,
-        startDate: ymd({ year: 2024, month: 1, day: 5 }),
-        endDate: ymd({ year: 2024, month: 1, day: 5 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 5 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 5 }),
       },
     ]);
   });
@@ -557,37 +576,37 @@ describe("SerialDate.monthRanges", () => {
   it("starts the first entry on the term's start and ends the last on its end", () => {
     expect(
       SerialDate.monthRanges({
-        startDate: ymd({ year: 2024, month: 1, day: 20 }),
-        endDate: ymd({ year: 2024, month: 2, day: 10 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 20 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 10 }),
       }),
     ).toEqual([
       {
         month: 1,
         year: 2024,
-        startDate: ymd({ year: 2024, month: 1, day: 20 }),
-        endDate: ymd({ year: 2024, month: 1, day: 31 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 20 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 31 }),
       },
       {
         month: 2,
         year: 2024,
-        startDate: ymd({ year: 2024, month: 2, day: 1 }),
-        endDate: ymd({ year: 2024, month: 2, day: 10 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 10 }),
       },
     ]);
   });
 
   it("makes every interior entry a whole month, prorating to exactly 1", () => {
     const interiorMonths = SerialDate.monthRanges({
-      startDate: ymd({ year: 2024, month: 1, day: 20 }),
-      endDate: ymd({ year: 2024, month: 3, day: 10 }),
+      startDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 20 }),
+      endDate: SerialDate.fromYmd({ year: 2024, month: 3, day: 10 }),
     }).slice(1, -1);
 
     expect(interiorMonths).toEqual([
       {
         month: 2,
         year: 2024,
-        startDate: ymd({ year: 2024, month: 2, day: 1 }),
-        endDate: ymd({ year: 2024, month: 2, day: 29 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 2, day: 29 }),
       },
     ]);
     expect(
@@ -600,29 +619,29 @@ describe("SerialDate.monthRanges", () => {
   it("walks December into January across a year boundary", () => {
     expect(
       SerialDate.monthRanges({
-        startDate: ymd({ year: 2024, month: 12, day: 15 }),
-        endDate: ymd({ year: 2025, month: 1, day: 15 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 12, day: 15 }),
+        endDate: SerialDate.fromYmd({ year: 2025, month: 1, day: 15 }),
       }),
     ).toEqual([
       {
         month: 12,
         year: 2024,
-        startDate: ymd({ year: 2024, month: 12, day: 15 }),
-        endDate: ymd({ year: 2024, month: 12, day: 31 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 12, day: 15 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 12, day: 31 }),
       },
       {
         month: 1,
         year: 2025,
-        startDate: ymd({ year: 2025, month: 1, day: 1 }),
-        endDate: ymd({ year: 2025, month: 1, day: 15 }),
+        startDate: SerialDate.fromYmd({ year: 2025, month: 1, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2025, month: 1, day: 15 }),
       },
     ]);
   });
 
   it("produces the months monthYearsOnAndBetween produces for the same span", () => {
     const term = {
-      startDate: ymd({ year: 2024, month: 11, day: 17 }),
-      endDate: ymd({ year: 2025, month: 4, day: 3 }),
+      startDate: SerialDate.fromYmd({ year: 2024, month: 11, day: 17 }),
+      endDate: SerialDate.fromYmd({ year: 2025, month: 4, day: 3 }),
     };
 
     expect(
@@ -638,8 +657,8 @@ describe("SerialDate.monthRanges", () => {
   it("throws when the end is before the start", () => {
     expect(() =>
       SerialDate.monthRanges({
-        startDate: ymd({ year: 2024, month: 3, day: 1 }),
-        endDate: ymd({ year: 2024, month: 1, day: 1 }),
+        startDate: SerialDate.fromYmd({ year: 2024, month: 3, day: 1 }),
+        endDate: SerialDate.fromYmd({ year: 2024, month: 1, day: 1 }),
       }),
     ).toThrowError(/after end date/);
   });
@@ -648,8 +667,8 @@ describe("SerialDate.monthRanges", () => {
 describe("SerialDate.monthRanges through SerialDate.proratedMonthlyAmount", () => {
   it("splits 5 January to 15 March 2026 at $1,500 a month into three amounts", () => {
     const monthRanges = SerialDate.monthRanges({
-      startDate: ymd({ year: 2026, month: 1, day: 5 }),
-      endDate: ymd({ year: 2026, month: 3, day: 15 }),
+      startDate: SerialDate.fromYmd({ year: 2026, month: 1, day: 5 }),
+      endDate: SerialDate.fromYmd({ year: 2026, month: 3, day: 15 }),
     });
 
     expect(
