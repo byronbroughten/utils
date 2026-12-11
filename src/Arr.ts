@@ -11,6 +11,13 @@ export interface BlockMove {
   beforeIndex: number;
 }
 
+export type SortKey = number | string | readonly (number | string)[];
+
+interface KeyedItem<T> {
+  item: T;
+  key: SortKey;
+}
+
 export const Arr = {
   indexesFromUntil(from: number, until: number): number[] {
     const indexes: number[] = [];
@@ -84,6 +91,16 @@ export const Arr = {
     return [...arr].sort((a, b) => {
       return Arr.compareForSort(b, a);
     });
+  },
+  sortedBy<T>(items: readonly T[], key: (item: T) => SortKey): T[] {
+    return withKeys(items, key)
+      .sort((a, b) => compareSortKeys(a.key, b.key))
+      .map((keyed) => keyed.item);
+  },
+  sortedByDescending<T>(items: readonly T[], key: (item: T) => SortKey): T[] {
+    return withKeys(items, key)
+      .sort((a, b) => compareSortKeys(b.key, a.key))
+      .map((keyed) => keyed.item);
   },
 
   max(nums: readonly number[]): number | undefined {
@@ -264,6 +281,26 @@ export const Arr = {
     return [...new Set([...a, ...b])];
   },
 } as const;
+
+function withKeys<T>(
+  items: readonly T[],
+  key: (item: T) => SortKey,
+): KeyedItem<T>[] {
+  return items.map((item) => ({ item, key: key(item) }));
+}
+
+// compareForSort alone would compare two tuples as strings, putting [10] before [9].
+function compareSortKeys(a: SortKey, b: SortKey): number {
+  if (typeof a !== "object" || typeof b !== "object") {
+    return Arr.compareForSort(a, b);
+  }
+  const sharedLength = Math.min(a.length, b.length);
+  for (let i = 0; i < sharedLength; i++) {
+    const order = Arr.compareForSort(a[i], b[i]);
+    if (order !== 0) return order;
+  }
+  return a.length - b.length;
+}
 
 function emptyArrayError(): Error {
   return new Error("This array is empty.");

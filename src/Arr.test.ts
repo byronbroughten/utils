@@ -111,6 +111,129 @@ describe("Arr.sortDescending", () => {
   });
 });
 
+describe("Arr.sortedBy", () => {
+  it("returns a copy ascending by a number key and leaves its input alone", () => {
+    const rows = [{ n: 3 }, { n: 1 }, { n: 2 }];
+    expect(Arr.sortedBy(rows, (row) => row.n)).toEqual([
+      { n: 1 },
+      { n: 2 },
+      { n: 3 },
+    ]);
+    expect(rows).toEqual([{ n: 3 }, { n: 1 }, { n: 2 }]);
+  });
+
+  it("orders by a string key", () => {
+    expect(Arr.sortedBy(["bb", "a", "c"], (word) => word)).toEqual([
+      "a",
+      "bb",
+      "c",
+    ]);
+  });
+
+  it("orders a tuple key element by element, the first unequal element deciding", () => {
+    const pairs: [string, number][] = [
+      ["b", 1],
+      ["a", 10],
+      ["a", 9],
+    ];
+    expect(Arr.sortedBy(pairs, (pair) => pair)).toEqual([
+      ["a", 9],
+      ["a", 10],
+      ["b", 1],
+    ]);
+  });
+
+  it("puts [9] before [10], and a prefix before the longer tuple", () => {
+    const tuples = [[10], [9, 1], [9]];
+    expect(Arr.sortedBy(tuples, (tuple) => tuple)).toEqual([[9], [9, 1], [10]]);
+  });
+
+  it("keeps items with equal keys in their input order", () => {
+    const rows = [
+      { n: 2, id: "a" },
+      { n: 1, id: "b" },
+      { n: 2, id: "c" },
+      { n: 1, id: "d" },
+    ];
+    expect(Arr.sortedBy(rows, (row) => row.n).map((row) => row.id)).toEqual([
+      "b",
+      "d",
+      "a",
+      "c",
+    ]);
+  });
+
+  it("returns an empty list for an empty list", () => {
+    expect(Arr.sortedBy([], (n: number) => n)).toEqual([]);
+  });
+
+  it("computes each item's key once", () => {
+    let keyCount = 0;
+    Arr.sortedBy([5, 3, 8, 1, 4], (n) => {
+      keyCount++;
+      return n;
+    });
+    expect(keyCount).toBe(5);
+  });
+
+  it("takes only a number, a string or a tuple of them as a key", () => {
+    // @ts-expect-error A Date isn't a sort key.
+    Arr.sortedBy([new Date(1)], (date) => date);
+    // @ts-expect-error A boolean isn't a sort key.
+    Arr.sortedBy([true], (isOn) => isOn);
+  });
+});
+
+describe("Arr.sortedByDescending", () => {
+  it("returns a copy descending by a number key and leaves its input alone", () => {
+    const nums = [1, 3, 2];
+    expect(Arr.sortedByDescending(nums, (n) => n)).toEqual([3, 2, 1]);
+    expect(nums).toEqual([1, 3, 2]);
+  });
+
+  it("orders by a string key", () => {
+    expect(Arr.sortedByDescending(["bb", "a", "c"], (word) => word)).toEqual([
+      "c",
+      "bb",
+      "a",
+    ]);
+  });
+
+  it("orders a tuple key element by element, [10] before [9]", () => {
+    const tuples = [[9], [10], [9, 1]];
+    expect(Arr.sortedByDescending(tuples, (tuple) => tuple)).toEqual([
+      [10],
+      [9, 1],
+      [9],
+    ]);
+  });
+
+  it("keeps items with equal keys in their input order", () => {
+    const rows = [
+      { n: 1, id: "a" },
+      { n: 2, id: "b" },
+      { n: 1, id: "c" },
+      { n: 2, id: "d" },
+    ];
+    expect(
+      Arr.sortedByDescending(rows, (row) => row.n).map((row) => row.id),
+    ).toEqual(["b", "d", "a", "c"]);
+  });
+
+  it("returns an empty list for an empty list", () => {
+    expect(Arr.sortedByDescending([], (n: number) => n)).toEqual([]);
+  });
+
+  it("computes each item's key once", () => {
+    let keyCount = 0;
+    Arr.sortedByDescending([5, 3, 8, 1, 4], (n) => {
+      keyCount++;
+      return n;
+    });
+    expect(keyCount).toBe(5);
+  });
+});
+
 describe("Arr.max", () => {
   it("is undefined for an empty list", () => {
     expect(Arr.max([])).toBeUndefined();
