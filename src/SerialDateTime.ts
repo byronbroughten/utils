@@ -43,7 +43,15 @@ export const SerialDateTime = {
     );
   },
   // Add whole days on wall-clock fields in `tz` (DST-safe).
-  addDaysTz(date: Date, days: number, tz: string): Date {
+  addDaysTz({
+    date,
+    days,
+    tz,
+  }: {
+    date: Date;
+    days: number;
+    tz: string;
+  }): Date {
     const offsetMin = SerialDateTime.getTzOffsetMinutes(date, tz);
     const local = new Date(date.getTime() + offsetMin * 60000);
     local.setUTCDate(local.getUTCDate() + days);
@@ -51,7 +59,15 @@ export const SerialDateTime = {
     return new Date(local.getTime() - newOffsetMin * 60000);
   },
   // Add whole months on wall-clock fields in `tz` (DST-safe).
-  addMonthsTz(date: Date, months: number, tz: string): Date {
+  addMonthsTz({
+    date,
+    months,
+    tz,
+  }: {
+    date: Date;
+    months: number;
+    tz: string;
+  }): Date {
     const offsetMin = SerialDateTime.getTzOffsetMinutes(date, tz);
     const local = new Date(date.getTime() + offsetMin * 60000);
     local.setUTCMonth(local.getUTCMonth() + months);

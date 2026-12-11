@@ -160,27 +160,39 @@ describe("SerialDateTime.addDaysTz", () => {
   it("keeps the wall-clock time across a spring-forward day", () => {
     const noonMar9 = new Date("2024-03-09T18:00:00Z");
 
-    expect(iso(SerialDateTime.addDaysTz(noonMar9, 1, "America/Chicago"))).toBe(
-      "2024-03-10T17:00:00.000Z",
-    );
+    expect(
+      iso(
+        SerialDateTime.addDaysTz({
+          date: noonMar9,
+          days: 1,
+          tz: "America/Chicago",
+        }),
+      ),
+    ).toBe("2024-03-10T17:00:00.000Z");
   });
 
   it("keeps the wall-clock time across a fall-back day, going backwards", () => {
     const noonNov4 = new Date("2024-11-04T18:00:00Z");
 
-    expect(iso(SerialDateTime.addDaysTz(noonNov4, -2, "America/Chicago"))).toBe(
-      "2024-11-02T17:00:00.000Z",
-    );
+    expect(
+      iso(
+        SerialDateTime.addDaysTz({
+          date: noonNov4,
+          days: -2,
+          tz: "America/Chicago",
+        }),
+      ),
+    ).toBe("2024-11-02T17:00:00.000Z");
   });
 
   it("rolls the month and year", () => {
     expect(
       iso(
-        SerialDateTime.addDaysTz(
-          new Date("2024-12-31T03:00:00Z"),
-          1,
-          "Asia/Tokyo",
-        ),
+        SerialDateTime.addDaysTz({
+          date: new Date("2024-12-31T03:00:00Z"),
+          days: 1,
+          tz: "Asia/Tokyo",
+        }),
       ),
     ).toBe("2025-01-01T03:00:00.000Z");
   });
@@ -191,7 +203,13 @@ describe("SerialDateTime.addMonthsTz", () => {
     const noonOct15 = new Date("2024-10-15T17:00:00Z");
 
     expect(
-      iso(SerialDateTime.addMonthsTz(noonOct15, 1, "America/Chicago")),
+      iso(
+        SerialDateTime.addMonthsTz({
+          date: noonOct15,
+          months: 1,
+          tz: "America/Chicago",
+        }),
+      ),
     ).toBe("2024-11-15T18:00:00.000Z");
   });
 
@@ -199,14 +217,24 @@ describe("SerialDateTime.addMonthsTz", () => {
     const noonJan31 = new Date("2024-01-31T18:00:00Z");
 
     expect(
-      iso(SerialDateTime.addMonthsTz(noonJan31, 1, "America/Chicago")),
+      iso(
+        SerialDateTime.addMonthsTz({
+          date: noonJan31,
+          months: 1,
+          tz: "America/Chicago",
+        }),
+      ),
     ).toBe("2024-03-02T18:00:00.000Z");
   });
 
   it("goes backwards across a year", () => {
     expect(
       iso(
-        SerialDateTime.addMonthsTz(new Date("2024-02-15T12:00:00Z"), -3, "UTC"),
+        SerialDateTime.addMonthsTz({
+          date: new Date("2024-02-15T12:00:00Z"),
+          months: -3,
+          tz: "UTC",
+        }),
       ),
     ).toBe("2023-11-15T12:00:00.000Z");
   });

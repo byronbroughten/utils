@@ -5,10 +5,10 @@ import { assertType, type IsExactly } from "./testSupport/typeAssertions.ts";
 
 describe("Obj.toKeyedMap", () => {
   it("keys each entry by its id field and stamps its outer key as the name", () => {
-    const map = Obj.toKeyedMap(
-      { first: { id: 7, label: "a" }, second: { id: 9, label: "b" } },
-      "id",
-    );
+    const map = Obj.toKeyedMap({
+      obj: { first: { id: 7, label: "a" }, second: { id: 9, label: "b" } },
+      idField: "id",
+    });
     expect([...map.entries()]).toEqual([
       [7, { id: 7, label: "a", name: "first" }],
       [9, { id: 9, label: "b", name: "second" }],
@@ -16,7 +16,11 @@ describe("Obj.toKeyedMap", () => {
   });
 
   it("stamps the outer key under a chosen name field", () => {
-    const map = Obj.toKeyedMap({ first: { id: 7 } }, "id", "key");
+    const map = Obj.toKeyedMap({
+      obj: { first: { id: 7 } },
+      idField: "id",
+      nameField: "key",
+    });
     expect(map.get(7)).toEqual({ id: 7, key: "first" });
   });
 });
@@ -24,8 +28,8 @@ describe("Obj.toKeyedMap", () => {
 describe("Obj.pushByKey", () => {
   it("starts an array for a missing key and appends to an existing one", () => {
     const obj: Record<string, number[]> = { a: [1] };
-    Obj.pushByKey(obj, "a", 2);
-    Obj.pushByKey(obj, "b", 3);
+    Obj.pushByKey({ obj, key: "a", value: 2 });
+    Obj.pushByKey({ obj, key: "b", value: 3 });
     expect(obj).toEqual({ a: [1, 2], b: [3] });
   });
 });

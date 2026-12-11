@@ -238,7 +238,15 @@ export const Obj = {
     const T extends Record<PropertyKey, object>,
     F extends keyof T[keyof T],
     N extends PropertyKey = "name",
-  >(obj: T, idField: F, nameField: N = "name" as N): KeyedMap<T, F, N> {
+  >({
+    obj,
+    idField,
+    nameField = "name" as N,
+  }: {
+    obj: T;
+    idField: F;
+    nameField?: N;
+  }): KeyedMap<T, F, N> {
     const map = new Map() as KeyedMap<T, F, N>;
     for (const outerKey of Obj.keys(obj)) {
       const entry = obj[outerKey] as Record<PropertyKey, unknown>;
@@ -256,7 +264,7 @@ export const Obj = {
     O extends Record<string, unknown[]>,
     K extends keyof O,
     V extends O[K][number],
-  >(obj: O, key: K, value: V) {
+  >({ obj, key, value }: { obj: O; key: K; value: V }) {
     if (!obj[key]) {
       obj[key] = [] as unknown as O[K];
     }

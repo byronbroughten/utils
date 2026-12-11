@@ -112,10 +112,22 @@ export const SerialDate = {
       day: Math.min(day, daysInMonthYear(target)),
     });
   },
-  isSameOrAfter(date: SerialDate, referenceDate: SerialDate): boolean {
+  isSameOrAfter({
+    date,
+    referenceDate,
+  }: {
+    date: SerialDate;
+    referenceDate: SerialDate;
+  }): boolean {
     return SerialDate.validate(date) >= SerialDate.validate(referenceDate);
   },
-  isSameOrBefore(date: SerialDate, referenceDate: SerialDate): boolean {
+  isSameOrBefore({
+    date,
+    referenceDate,
+  }: {
+    date: SerialDate;
+    referenceDate: SerialDate;
+  }): boolean {
     return SerialDate.validate(date) <= SerialDate.validate(referenceDate);
   },
   isOnOrBetween({ date, startDate, endDate }: DateInRange): boolean {
@@ -123,8 +135,8 @@ export const SerialDate = {
       throw new Error("Start date cannot be after end date.");
     }
     return (
-      SerialDate.isSameOrAfter(date, startDate) &&
-      SerialDate.isSameOrBefore(date, endDate)
+      SerialDate.isSameOrAfter({ date, referenceDate: startDate }) &&
+      SerialDate.isSameOrBefore({ date, referenceDate: endDate })
     );
   },
   monthYear(date: SerialDate): MonthYear {

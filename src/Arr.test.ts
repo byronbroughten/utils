@@ -4,8 +4,8 @@ import { Arr } from "./Arr.ts";
 
 describe("Arr.indexesFromUntil", () => {
   it("lists every index from the start up to but not including the end", () => {
-    expect(Arr.indexesFromUntil(2, 5)).toEqual([2, 3, 4]);
-    expect(Arr.indexesFromUntil(3, 3)).toEqual([]);
+    expect(Arr.indexesFromUntil({ from: 2, until: 5 })).toEqual([2, 3, 4]);
+    expect(Arr.indexesFromUntil({ from: 3, until: 3 })).toEqual([]);
   });
 });
 
@@ -28,8 +28,8 @@ describe("Arr.contiguousRanges", () => {
 
 describe("Arr.numsInOffsetLength", () => {
   it("lists length numbers counting up from the offset", () => {
-    expect(Arr.numsInOffsetLength(4, 3)).toEqual([4, 5, 6]);
-    expect(Arr.numsInOffsetLength(4, 0)).toEqual([]);
+    expect(Arr.numsInOffsetLength({ offset: 4, length: 3 })).toEqual([4, 5, 6]);
+    expect(Arr.numsInOffsetLength({ offset: 4, length: 0 })).toEqual([]);
   });
 });
 
@@ -80,13 +80,13 @@ describe("Arr.validateIndexOrThrow", () => {
 
 describe("Arr.compareForSort", () => {
   it("orders numbers, strings and dates by their natural order", () => {
-    expect(Arr.compareForSort(1, 3)).toBeLessThan(0);
-    expect(Arr.compareForSort("b", "a")).toBeGreaterThan(0);
-    expect(Arr.compareForSort(new Date(5), new Date(5))).toBe(0);
+    expect(Arr.compareForSort({ a: 1, b: 3 })).toBeLessThan(0);
+    expect(Arr.compareForSort({ a: "b", b: "a" })).toBeGreaterThan(0);
+    expect(Arr.compareForSort({ a: new Date(5), b: new Date(5) })).toBe(0);
   });
 
   it("falls back to comparing mixed types as strings", () => {
-    expect(Arr.compareForSort(10, "9")).toBeLessThan(0);
+    expect(Arr.compareForSort({ a: 10, b: "9" })).toBeLessThan(0);
   });
 });
 
@@ -321,7 +321,11 @@ describe("Arr.nextRotatingValue", () => {
 describe("Arr.insert", () => {
   it("returns a copy with the value inserted at the index", () => {
     const letters = ["a", "c"];
-    expect(Arr.insert(letters, "b", 1)).toEqual(["a", "b", "c"]);
+    expect(Arr.insert({ arr: letters, value: "b", index: 1 })).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
     expect(letters).toEqual(["a", "c"]);
   });
 });
@@ -346,7 +350,10 @@ describe("Arr.moveBlock", () => {
 describe("Arr.replaceAtIndex", () => {
   it("returns a copy with the index's value replaced", () => {
     const letters = ["a", "b"];
-    expect(Arr.replaceAtIndex(letters, "z", 1)).toEqual(["a", "z"]);
+    expect(Arr.replaceAtIndex({ arr: letters, value: "z", index: 1 })).toEqual([
+      "a",
+      "z",
+    ]);
     expect(letters).toEqual(["a", "b"]);
   });
 });
@@ -354,12 +361,16 @@ describe("Arr.replaceAtIndex", () => {
 describe("Arr.replaceValue", () => {
   it("returns a copy with every match replaced", () => {
     const letters = ["a", "b", "a"];
-    expect(Arr.replaceValue(letters, "a", "z")).toEqual(["z", "b", "z"]);
+    expect(
+      Arr.replaceValue({ arr: letters, value: "a", nextValue: "z" }),
+    ).toEqual(["z", "b", "z"]);
     expect(letters).toEqual(["a", "b", "a"]);
   });
 
   it("returns an equal copy when nothing matches", () => {
-    expect(Arr.replaceValue(["a"], "q", "z")).toEqual(["a"]);
+    expect(
+      Arr.replaceValue({ arr: ["a"], value: "q", nextValue: "z" }),
+    ).toEqual(["a"]);
   });
 });
 
@@ -413,17 +424,25 @@ describe("Arr.removeAtIndex", () => {
 describe("Arr.findAndRemoveFirst", () => {
   it("returns a copy without the first match and leaves its input alone", () => {
     const nums = [1, 2, 3, 2];
-    expect(Arr.findAndRemoveFirst(nums, (n) => n === 2)).toEqual([1, 3, 2]);
+    expect(Arr.findAndRemoveFirst({ arr: nums, fn: (n) => n === 2 })).toEqual([
+      1, 3, 2,
+    ]);
     expect(nums).toEqual([1, 2, 3, 2]);
   });
 
   it("returns an equal copy when nothing matches and finding isn't required", () => {
-    expect(Arr.findAndRemoveFirst([1], (n) => n === 2)).toEqual([1]);
+    expect(Arr.findAndRemoveFirst({ arr: [1], fn: (n) => n === 2 })).toEqual([
+      1,
+    ]);
   });
 
   it("throws when nothing matches and finding is required", () => {
     expect(() =>
-      Arr.findAndRemoveFirst([1], (n) => n === 2, true),
+      Arr.findAndRemoveFirst({
+        arr: [1],
+        fn: (n) => n === 2,
+        shouldThrowIfMissing: true,
+      }),
     ).toThrowError("Value not found to remove.");
   });
 });

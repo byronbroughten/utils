@@ -19,7 +19,7 @@ interface KeyedItem<T> {
 }
 
 export const Arr = {
-  indexesFromUntil(from: number, until: number): number[] {
+  indexesFromUntil({ from, until }: { from: number; until: number }): number[] {
     const indexes: number[] = [];
     for (let i = from; i < until; i++) {
       indexes.push(i);
@@ -40,7 +40,7 @@ export const Arr = {
         return ranges;
       }, []);
   },
-  numsInOffsetLength(offset: number, length: number) {
+  numsInOffsetLength({ offset, length }: { offset: number; length: number }) {
     return Array.from({ length }, (_, k) => k + offset);
   },
   indexesOf(arr: readonly unknown[], value: unknown): number[] {
@@ -68,7 +68,7 @@ export const Arr = {
     return true;
   },
 
-  compareForSort(a: unknown, b: unknown): number {
+  compareForSort({ a, b }: { a: unknown; b: unknown }): number {
     if (typeof a === "number" && typeof b === "number") {
       return a - b;
     }
@@ -84,22 +84,22 @@ export const Arr = {
   },
   sortAscending<A>(arr: A[]): A[] {
     return [...arr].sort((a, b) => {
-      return Arr.compareForSort(a, b);
+      return Arr.compareForSort({ a, b });
     });
   },
   sortDescending<A>(arr: A[]): A[] {
     return [...arr].sort((a, b) => {
-      return Arr.compareForSort(b, a);
+      return Arr.compareForSort({ a: b, b: a });
     });
   },
   sortedBy<T>(items: readonly T[], key: (item: T) => SortKey): T[] {
     return withKeys(items, key)
-      .sort((a, b) => compareSortKeys(a.key, b.key))
+      .sort((a, b) => compareSortKeys({ keyA: a.key, keyB: b.key }))
       .map((keyed) => keyed.item);
   },
   sortedByDescending<T>(items: readonly T[], key: (item: T) => SortKey): T[] {
     return withKeys(items, key)
-      .sort((a, b) => compareSortKeys(b.key, a.key))
+      .sort((a, b) => compareSortKeys({ keyA: b.key, keyB: a.key }))
       .map((keyed) => keyed.item);
   },
 
@@ -148,7 +148,15 @@ export const Arr = {
     return Val.assert(arr[nextIndex], "The next rotating value");
   },
 
-  insert<V>(arr: readonly V[], value: V, index: number): V[] {
+  insert<V>({
+    arr,
+    value,
+    index,
+  }: {
+    arr: readonly V[];
+    value: V;
+    index: number;
+  }): V[] {
     const nextArr = [...arr];
     nextArr.splice(index, 0, value);
     return nextArr;
@@ -165,12 +173,28 @@ export const Arr = {
     rest.splice(restBeforeIndex, 0, ...block);
     return rest;
   },
-  replaceAtIndex<V>(arr: readonly V[], value: V, index: number): V[] {
+  replaceAtIndex<V>({
+    arr,
+    value,
+    index,
+  }: {
+    arr: readonly V[];
+    value: V;
+    index: number;
+  }): V[] {
     const nextArr = [...arr];
     nextArr[index] = value;
     return nextArr;
   },
-  replaceValue<T>(arr: T[], value: T, nextValue: T): T[] {
+  replaceValue<T>({
+    arr,
+    value,
+    nextValue,
+  }: {
+    arr: T[];
+    value: T;
+    nextValue: T;
+  }): T[] {
     return arr.map((item) => (item === value ? nextValue : item));
   },
   upOneDimension<T>(arr: T[], innerArrsLength: number): T[][] {
@@ -206,11 +230,15 @@ export const Arr = {
     nextArr.splice(index, 1);
     return nextArr;
   },
-  findAndRemoveFirst<T>(
-    arr: T[],
-    fn: (value: T) => boolean,
-    shouldThrowIfMissing: boolean = false,
-  ): T[] {
+  findAndRemoveFirst<T>({
+    arr,
+    fn,
+    shouldThrowIfMissing = false,
+  }: {
+    arr: T[];
+    fn: (value: T) => boolean;
+    shouldThrowIfMissing?: boolean;
+  }): T[] {
     const nextArr = [...arr];
     const index = nextArr.findIndex(fn);
     if (shouldThrowIfMissing && index === -1) {
@@ -290,12 +318,18 @@ function withKeys<T>(
 }
 
 // compareForSort alone would compare two tuples as strings, putting [10] before [9].
-function compareSortKeys(keyA: SortKey, keyB: SortKey): number {
+function compareSortKeys({
+  keyA,
+  keyB,
+}: {
+  keyA: SortKey;
+  keyB: SortKey;
+}): number {
   const a = asTuple(keyA);
   const b = asTuple(keyB);
   const sharedLength = Math.min(a.length, b.length);
   for (let i = 0; i < sharedLength; i++) {
-    const order = Arr.compareForSort(a[i], b[i]);
+    const order = Arr.compareForSort({ a: a[i], b: b[i] });
     if (order !== 0) return order;
   }
   return a.length - b.length;
