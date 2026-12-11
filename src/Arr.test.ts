@@ -148,6 +148,11 @@ describe("Arr.sortedBy", () => {
     expect(Arr.sortedBy(tuples, (tuple) => tuple)).toEqual([[9], [9, 1], [10]]);
   });
 
+  it("orders a scalar key as a one-item tuple beside a tuple key", () => {
+    const keys: (number | number[])[] = [[10], 9, [9, 1]];
+    expect(Arr.sortedBy(keys, (key) => key)).toEqual([9, [9, 1], [10]]);
+  });
+
   it("keeps items with equal keys in their input order", () => {
     const rows = [
       { n: 2, id: "a" },

@@ -11,7 +11,7 @@ export interface BlockMove {
   beforeIndex: number;
 }
 
-export type SortKey = number | string | readonly (number | string)[];
+type SortKey = number | string | readonly (number | string)[];
 
 interface KeyedItem<T> {
   item: T;
@@ -290,16 +290,20 @@ function withKeys<T>(
 }
 
 // compareForSort alone would compare two tuples as strings, putting [10] before [9].
-function compareSortKeys(a: SortKey, b: SortKey): number {
-  if (typeof a !== "object" || typeof b !== "object") {
-    return Arr.compareForSort(a, b);
-  }
+function compareSortKeys(keyA: SortKey, keyB: SortKey): number {
+  const a = asTuple(keyA);
+  const b = asTuple(keyB);
   const sharedLength = Math.min(a.length, b.length);
   for (let i = 0; i < sharedLength; i++) {
     const order = Arr.compareForSort(a[i], b[i]);
     if (order !== 0) return order;
   }
   return a.length - b.length;
+}
+
+// A scalar key is a one-item tuple, so a union key of both still orders 9 before [10].
+function asTuple(key: SortKey): readonly (number | string)[] {
+  return typeof key === "object" ? key : [key];
 }
 
 function emptyArrayError(): Error {
