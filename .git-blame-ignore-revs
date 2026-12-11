@@ -8,3 +8,6 @@
 
 # Apply ESLint's fixes for no-else-return, no-lonely-if, object-shorthand, curly across utils
 fdde782f1a8482c59a3b655e90337fc7f2c2dd8c
+
+# Convert utils functions crossing ADR 0002's line to one object, by params:object in sweep mode
+5bee0a6d9cd3e8a7eaab3be8e3e233c4ff3956d6
