@@ -1,13 +1,11 @@
 {
-  // The Node scripts, plain JS that Node runs bare; type-aware lint reads its types through this program.
+  // The Node scripts, run by Node's type stripping, so erasable syntax only.
   "extends": "@byronbroughten/code-style/tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2023",
     "module": "nodenext",
     "types": ["node"],
-    "allowJs": true,
-    "checkJs": true,
-    "noEmit": true
+    "erasableSyntaxOnly": true
   },
-  "include": ["*.js"]
+  "include": ["*.ts"]
 }

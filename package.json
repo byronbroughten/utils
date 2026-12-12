@@ -62,12 +62,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepack": "npm run build",
-    "tsc": "tsc -p .",
+    "tsc": "tsc -p . && tsc -p scripts",
     "lint": "eslint . && npm run -s lint:docs",
     "lint:docs": "lint-docs --published .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.ts"
   },
   "devDependencies": {
     "@byronbroughten/code-style": "^0.1.0",

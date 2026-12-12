@@ -1,15 +1,18 @@
-// @ts-check
-// JS so Node runs it bare, as utils has no tsx: build and pack utils, install the tarball into a temp project, import it from Node and check its types with tsc.
+// Node runs this bare: build and pack utils, install the tarball into a temp project, import it from Node and check its types with tsc.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 
 const utilsDir = fileURLToPath(new URL("..", import.meta.url));
-const tscPath = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+// TypeScript's exports leave out its bin, but not its package.json.
+const tscPath = join(
+  dirname(createRequire(import.meta.url).resolve("typescript/package.json")),
+  "bin/tsc",
+);
 
 const consumerFiles = {
   "package.json": JSON.stringify({
@@ -47,7 +50,7 @@ const scratchDir = mkdtempSync(join(tmpdir(), "utils-smoke-"));
 try {
   // Built by name, as an `ignore-scripts` npmrc skips the prepack build and would pack a stale dist.
   run({ command: "npm", args: ["run", "build"], cwd: utilsDir });
-  const [{ filename }] = JSON.parse(
+  const filename = packedFileNameOf(
     run({
       command: "npm",
       args: ["pack", "--json", "--pack-destination", scratchDir],
@@ -84,10 +87,30 @@ try {
   rmSync(scratchDir, { recursive: true, force: true });
 }
 
-/**
- * @param {{ command: string, args: string[], cwd: string }} call
- */
-function run({ command, args, cwd }) {
+function packedFileNameOf(packJson: string): string {
+  const packed: unknown = JSON.parse(packJson);
+  const tarball: unknown = Array.isArray(packed) ? packed[0] : undefined;
+  if (
+    !(tarball instanceof Object) ||
+    !("filename" in tarball) ||
+    typeof tarball.filename !== "string"
+  ) {
+    throw new Error(
+      `npm pack's JSON output has no "filename" on its first entry: ${packJson}`,
+    );
+  }
+  return tarball.filename;
+}
+
+function run({
+  command,
+  args,
+  cwd,
+}: {
+  command: string;
+  args: string[];
+  cwd: string;
+}): string {
   return execFileSync(command, args, {
     cwd,
     encoding: "utf8",
