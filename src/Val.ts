@@ -78,8 +78,25 @@ function assert<T>(
   return value;
 }
 
+function asError(thrown: unknown): Error {
+  return thrown instanceof Error ? thrown : new Error(thrownText(thrown));
+}
+
+function thrownText(thrown: unknown): string {
+  if (typeof thrown !== "object") {
+    return String(thrown);
+  }
+  try {
+    return JSON.stringify(thrown);
+  } catch {
+    // JSON refuses a cycle or a bigint, and a throw here would hide the caller's error.
+    return Object.prototype.toString.call(thrown);
+  }
+}
+
 export const Val = {
   is,
   validate,
   assert,
+  asError,
 };

@@ -74,6 +74,39 @@ describe("Val.assert", () => {
   });
 });
 
+describe("Val.asError", () => {
+  it("hands back the same object for an Error or a subclass", () => {
+    const error = new Error("plain", { cause: "why" });
+    const subclassError = new TypeError("subclass");
+    expect(Val.asError(error)).toBe(error);
+    expect(Val.asError(subclassError)).toBe(subclassError);
+  });
+
+  it.each([
+    { name: "a string", thrown: "disk full", message: "disk full" },
+    { name: "undefined", thrown: undefined, message: "undefined" },
+    { name: "a number", thrown: 0, message: "0" },
+    {
+      name: "a plain object",
+      thrown: { code: "ENOENT" },
+      message: `{"code":"ENOENT"}`,
+    },
+    {
+      name: "an object JSON can't hold",
+      thrown: { size: 1n },
+      message: "[object Object]",
+    },
+  ])("turns $name into an Error naming it", ({ thrown, message }) => {
+    const error = Val.asError(thrown);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toMatchObject({ message });
+  });
+
+  it("is typed as an Error", () => {
+    assertType<IsExactly<ReturnType<typeof Val.asError>, Error>>(true);
+  });
+});
+
 // The calendar rules are SerialDate's; this only proves the facade delegates to it.
 describe("Val.validate.date", () => {
   it("takes a whole-day serial and rejects one carrying a time of day", () => {

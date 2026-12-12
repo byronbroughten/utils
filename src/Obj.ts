@@ -78,6 +78,10 @@ export type KeyedMap<
 > = Map<T[keyof T][F], { [K in keyof T]: T[K] & { [P in N]: K } }[keyof T]>;
 
 export const Obj = {
+  // The type claims keys that aren't there yet, so the caller fills every key before handing the record on.
+  emptyRecord<O extends object>(): O {
+    return {} as O;
+  },
   keys<O extends object>(obj: O): Keys<O> {
     return Object.keys(obj) as Keys<O>;
   },

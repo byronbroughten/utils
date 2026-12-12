@@ -29,4 +29,5 @@ import { lazy } from "@byronbroughten/utils/lazy";
 | `/serial-date` | `SerialDate`, a whole-day Sheets serial date, and its companion date types |
 | `/serial-date-time` | `SerialDateTime`, date-and-time helpers that speak JS `Date` and take a time zone |
 | `/str` | `Str`, string helpers and string template types |
-| `/val` | `Val`, value guards and validators |
+| `/test-support` | `partialOf`, which builds a test fixture from some of a type's fields |
+| `/val` | `Val`, value guards and validators, and `asError` for a caught value |

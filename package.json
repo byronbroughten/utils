@@ -38,6 +38,11 @@
       "types": "./dist/Str.d.ts",
       "import": "./dist/Str.js"
     },
+    "./test-support": {
+      "source": "./src/testSupport/partialOf.ts",
+      "types": "./dist/testSupport/partialOf.d.ts",
+      "import": "./dist/testSupport/partialOf.js"
+    },
     "./val": {
       "source": "./src/Val.ts",
       "types": "./dist/Val.d.ts",

@@ -228,3 +228,20 @@ describe("Obj.spread", () => {
     });
   });
 });
+
+describe("Obj.emptyRecord", () => {
+  it("returns a fresh empty object on each call", () => {
+    const first = Obj.emptyRecord<Record<"a" | "b", number>>();
+    first.a = 1;
+    expect(Obj.emptyRecord<Record<"a" | "b", number>>()).toEqual({});
+  });
+
+  it("is typed as the record asked for", () => {
+    assertType<
+      IsExactly<
+        ReturnType<typeof Obj.emptyRecord<Record<"a" | "b", number>>>,
+        Record<"a" | "b", number>
+      >
+    >(true);
+  });
+});
