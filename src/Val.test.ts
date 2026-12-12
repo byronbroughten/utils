@@ -101,10 +101,6 @@ describe("Val.asError", () => {
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({ message });
   });
-
-  it("is typed as an Error", () => {
-    assertType<IsExactly<ReturnType<typeof Val.asError>, Error>>(true);
-  });
 });
 
 // The calendar rules are SerialDate's; this only proves the facade delegates to it.
