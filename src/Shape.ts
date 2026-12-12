@@ -1,6 +1,7 @@
 // One definition of a parsed shape gives its inferred type, a validator naming every problem's path, and a JSON Schema; plain functions, so it runs in Apps Script and a hook process alike.
 
-export type Literal = string | number | boolean | undefined;
+// eslint-disable-next-line style/no-null -- parsed JSON carries null, so a closed set or literal may hold it
+export type Literal = string | number | boolean | null | undefined;
 
 export interface Problem {
   // Slash-separated with array indexes, such as `/records/0/axis`; `/` for the root.

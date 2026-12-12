@@ -295,6 +295,18 @@ describe("Shape.memberOf", () => {
     ]);
     expect(sizes.jsonSchema()).toEqual({ enum: [1, 2, 4] });
   });
+
+  it("holds any JSON primitive, null and booleans included", () => {
+    // eslint-disable-next-line style/no-null -- the set under test holds JSON's null
+    const mixed = Shape.memberOf(["a", 1, true, null] as const);
+    // eslint-disable-next-line style/no-null -- the set under test holds JSON's null
+    assertType<IsExactly<ShapeType<typeof mixed>, "a" | 1 | true | null>>(true);
+    // eslint-disable-next-line style/no-null -- the set under test holds JSON's null
+    expect(mixed.validate(null)).toBeNull();
+    expect(mixed.is(false)).toBe(false);
+    // eslint-disable-next-line style/no-null -- the set under test holds JSON's null
+    expect(mixed.jsonSchema()).toEqual({ enum: ["a", 1, true, null] });
+  });
 });
 
 describe("Shape.object's undefined fields", () => {
