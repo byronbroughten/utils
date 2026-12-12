@@ -92,6 +92,22 @@ describe("Val.asError", () => {
       message: `{"code":"ENOENT"}`,
     },
     {
+      name: "a list of objects",
+      thrown: [{ id: 1 }, { id: 2 }],
+      message: `[{"id":1},{"id":2}]`,
+    },
+    {
+      name: "an object with text of its own",
+      thrown: { code: 1, toString: () => "TypeError: from another realm" },
+      message: "TypeError: from another realm",
+    },
+    { name: "a Map", thrown: new Map([["a", 1]]), message: "[object Map]" },
+    {
+      name: "an object whose JSON is undefined",
+      thrown: { toJSON: () => undefined },
+      message: "[object Object]",
+    },
+    {
       name: "an object JSON can't hold",
       thrown: { size: 1n },
       message: "[object Object]",

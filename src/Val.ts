@@ -87,9 +87,14 @@ function thrownText(thrown: unknown): string {
     return String(thrown);
   }
   try {
-    return JSON.stringify(thrown);
+    const text = String(thrown);
+    if (text !== "[object Object]" && !Array.isArray(thrown)) {
+      return text;
+    }
+    const json: string | undefined = JSON.stringify(thrown);
+    return json ?? text;
   } catch {
-    // JSON refuses a cycle or a bigint, and a throw here would hide the caller's error.
+    // JSON refuses a cycle or a bigint, String an object with no prototype, and a throw here would hide the caller's error.
     return Object.prototype.toString.call(thrown);
   }
 }
