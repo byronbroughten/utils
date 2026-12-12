@@ -33,6 +33,11 @@
       "types": "./dist/SerialDateTime.d.ts",
       "import": "./dist/SerialDateTime.js"
     },
+    "./shape": {
+      "source": "./src/Shape.ts",
+      "types": "./dist/Shape.d.ts",
+      "import": "./dist/Shape.js"
+    },
     "./str": {
       "source": "./src/Str.ts",
       "types": "./dist/Str.d.ts",
