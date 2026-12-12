@@ -4,7 +4,7 @@ Domain-free TypeScript utilities: nothing here knows about Sheets, Apps Script o
 
 ## Install
 
-The package isn't on npm yet. Depend on it from a sibling npm workspace:
+The copy on npm is old and gets no updates. Depend on the package from a sibling npm workspace:
 
 ```json
 "dependencies": { "@byronbroughten/utils": "^0.1.0" }
