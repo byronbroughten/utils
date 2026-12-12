@@ -18,6 +18,12 @@ export default defineConfig(
       "style/generic-constraint": "off",
     },
   },
+  // The structural bundles' generic gymnastics are the one place a cast needs no disable comment; their tests follow the rule.
+  {
+    files: ["src/Obj.ts", "src/Obj/**/*.ts", "src/Arr.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: { "@typescript-eslint/consistent-type-assertions": "off" },
+  },
   // Its tests run without per-file isolation.
   {
     files: ["**/*.test.ts"],
