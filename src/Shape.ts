@@ -119,7 +119,7 @@ function childPath(path: string, key: string | number): string {
   return `${path}/${escaped}`;
 }
 
-function shown(value: unknown): string {
+function valueText(value: unknown): string {
   return JSON.stringify(value) ?? String(value);
 }
 
@@ -211,7 +211,7 @@ function literal<const T extends Literal>(expected: T): Definition<T> {
       return [
         problemAt({
           path,
-          message: `must be equal to constant: ${shown(expected)}; got ${shown(value)}`,
+          message: `must be equal to constant: ${valueText(expected)}; got ${valueText(value)}`,
         }),
       ];
     },
@@ -234,7 +234,7 @@ function memberOf<const T extends Literal>(values: readonly T[]): ClosedSet<T> {
         return [
           problemAt({
             path,
-            message: `must be equal to one of the allowed values: ${allowedText}; got ${shown(value)}`,
+            message: `must be equal to one of the allowed values: ${allowedText}; got ${valueText(value)}`,
           }),
         ];
       },
