@@ -82,7 +82,7 @@ describe("Val.asError", () => {
     expect(Val.asError(subclassError)).toBe(subclassError);
   });
 
-  it.each([
+  it.each<{ name: string; thrown: unknown; message: string }>([
     { name: "a string", thrown: "disk full", message: "disk full" },
     { name: "undefined", thrown: undefined, message: "undefined" },
     { name: "a number", thrown: 0, message: "0" },
